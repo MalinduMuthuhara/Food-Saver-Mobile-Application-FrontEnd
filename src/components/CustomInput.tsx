@@ -1,5 +1,6 @@
-import React from 'react'
-import { View, Text, TextInput, StyleSheet, KeyboardTypeOptions } from 'react-native'
+import React, { useState } from 'react'
+import { View, Text, TextInput, StyleSheet, KeyboardTypeOptions, TouchableOpacity } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 
 interface CustomInputProps {
     label: string
@@ -8,6 +9,8 @@ interface CustomInputProps {
     onChangeText: (text: string) => void
     secureTextEntry?: boolean
     keyboardType?: KeyboardTypeOptions
+    icon?: keyof typeof Ionicons.glyphMap
+    autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters'
 }
 
 export default function CustomInput({
@@ -16,21 +19,43 @@ export default function CustomInput({
     value,
     onChangeText,
     secureTextEntry = false,
-    keyboardType = 'default'
+    keyboardType = 'default',
+    icon,
+    autoCapitalize = 'none',
 }: CustomInputProps) {
+    const [hidden, setHidden] = useState(secureTextEntry)
+
     return (
         <View style={styles.container}>
             <Text style={styles.label}>{label}</Text>
-            <TextInput
-                style={styles.input}
-                placeholder={placeholder}
-                value={value}
-                onChangeText={onChangeText}
-                secureTextEntry={secureTextEntry}
-                keyboardType={keyboardType}
-                autoCapitalize="none"
-                placeholderTextColor="#94a3b8"
-            />
+            <View style={styles.inputWrapper}>
+                {icon && (
+                    <Ionicons name={icon} size={20} color="#94a3b8" style={styles.leftIcon} />
+                )}
+                <TextInput
+                    style={styles.input}
+                    placeholder={placeholder}
+                    value={value}
+                    onChangeText={onChangeText}
+                    secureTextEntry={hidden}
+                    keyboardType={keyboardType}
+                    autoCapitalize={autoCapitalize}
+                    autoCorrect={false}
+                    placeholderTextColor="#94a3b8"
+                />
+                {secureTextEntry && (
+                    <TouchableOpacity
+                        onPress={() => setHidden(!hidden)}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                        <Ionicons
+                            name={hidden ? 'eye-off-outline' : 'eye-outline'}
+                            size={22}
+                            color="#64748b"
+                        />
+                    </TouchableOpacity>
+                )}
+            </View>
         </View>
     )
 }
@@ -45,13 +70,21 @@ const styles = StyleSheet.create({
         color: '#334155',
         marginBottom: 6,
     },
-    input: {
+    inputWrapper: {
+        flexDirection: 'row',
+        alignItems: 'center',
         backgroundColor: '#f8fafc',
         borderWidth: 1,
         borderColor: '#cbd5e1',
-        borderRadius: 10,
+        borderRadius: 12,
         paddingHorizontal: 14,
-        paddingVertical: 12,
+    },
+    leftIcon: {
+        marginRight: 10,
+    },
+    input: {
+        flex: 1,
+        paddingVertical: 13,
         fontSize: 16,
         color: '#0f172a',
     },

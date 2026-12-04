@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import * as SecureStorage from 'expo-secure-store';
-import { User, LoginData } from '../types/auth';
+import { User, LoginData, SignupData } from '../types/auth';
 import { authApi } from '../services/api';
 
 interface AuthContextType {
     user: User | null;
     loading: boolean;
     login: (data: LoginData) => Promise<void>;
+    signup: (data: SignupData) => Promise<void>;
     logout: () => Promise<void>;
 }
 
@@ -44,6 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(response.user);
     }
 
+    async function signup(data: SignupData) {
+        await authApi.signup(data);
+        await login({ email: data.email, password: data.password });
+    }
+
     async function logout() {
         await SecureStorage.deleteItemAsync('token');
         await SecureStorage.deleteItemAsync('user');
@@ -51,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout }}>
+        <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
             {children}
         </AuthContext.Provider>
     );

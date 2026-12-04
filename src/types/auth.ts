@@ -13,6 +13,13 @@ export interface LoginData {
     password: string
 }
 
+export interface SignupData {
+    userName: string
+    phoneNumber: string
+    email: string
+    password: string
+}
+
 export interface AuthResponse {
     message: string
     token: string

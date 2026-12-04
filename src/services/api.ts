@@ -1,6 +1,6 @@
-import { AuthResponse, LoginData } from '../types/auth';
+import {AuthResponse,LoginData,SignupData} from '../types/auth';
 
-const API_URL = 'http://192.168.1.5:5000/api';
+const API_URL = 'http://192.168.8.116:5000/api';
 
 async function request<T>(
     endpoint: string,
@@ -31,7 +31,12 @@ async function request<T>(
 
 export const authApi = {
 
+    // Backend: POST /api/auth
     login: (data: LoginData) =>
         request<AuthResponse>('/auth', 'POST', data),
+
+    // Backend: POST /api/users
+    signup: (data: SignupData) =>
+        request<{ message: string }>('/users', 'POST', data),
 
 };
