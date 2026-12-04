@@ -5,6 +5,7 @@ import { authApi } from '../services/api';
 
 interface AuthContextType {
     user: User | null;
+    token: string | null;
     loading: boolean;
     login: (data: LoginData) => Promise<void>;
     signup: (data: SignupData) => Promise<void>;
@@ -16,6 +17,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
 
     const [user, setUser] = useState<User | null>(null);
+    const [token, setToken] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -24,10 +26,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function checkLogin() {
         try {
-            const token = await SecureStorage.getItemAsync('token');
+            const savedToken = await SecureStorage.getItemAsync('token');
             const savedUser = await SecureStorage.getItemAsync('user');
 
-            if (token && savedUser) {
+            if (savedToken && savedUser) {
+                setToken(savedToken);
                 setUser(JSON.parse(savedUser));
             }
         } catch (error) {
@@ -42,9 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const response = await authApi.login(data);
         await SecureStorage.setItemAsync('token', response.token);
         await SecureStorage.setItemAsync('user', JSON.stringify(response.user));
+        setToken(response.token);
         setUser(response.user);
     }
 
+    // Account eka hadala, ekama email/password walin automatically login wenawa
     async function signup(data: SignupData) {
         await authApi.signup(data);
         await login({ email: data.email, password: data.password });
@@ -53,11 +58,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async function logout() {
         await SecureStorage.deleteItemAsync('token');
         await SecureStorage.deleteItemAsync('user');
+        setToken(null);
         setUser(null);
     }
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+        <AuthContext.Provider value={{ user, token, loading, login, signup, logout }}>
             {children}
         </AuthContext.Provider>
     );
