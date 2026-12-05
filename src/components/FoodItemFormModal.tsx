@@ -21,7 +21,6 @@ interface FoodItemFormModalProps {
     editingItem: FoodItem | null;
     outlets: Outlet[];
     onClose: () => void;
-    // true return karanawa success nam (modal eka close wenna)
     onSubmit: (data: FoodItemInput) => Promise<boolean>;
 }
 
@@ -37,12 +36,11 @@ export default function FoodItemFormModal({
     const [outletId, setOutletId] = useState('');
     const [foodName, setFoodName] = useState('');
     const [originalPrice, setOriginalPrice] = useState('');
-    const [discountPrice, setDiscountPrice] = useState('');
+    const [discountAmount, setDiscountAmount] = useState('');
     const [quantity, setQuantity] = useState('');
     const [expireDate, setExpireDate] = useState('');
     const [saving, setSaving] = useState(false);
 
-    // Modal eka open wenakota: edit nam item eke data fill karanawa, add nam clear karanawa
     useEffect(() => {
         if (!visible) return;
 
@@ -50,14 +48,14 @@ export default function FoodItemFormModal({
             setOutletId(editingItem.outletId?._id ?? '');
             setFoodName(editingItem.foodName);
             setOriginalPrice(String(editingItem.originalPrice));
-            setDiscountPrice(String(editingItem.discountPrice));
+            setDiscountAmount(String(Number((editingItem.originalPrice - editingItem.discountPrice).toFixed(2))));
             setQuantity(String(editingItem.quantity));
             setExpireDate(editingItem.expireDate.slice(0, 10));
         } else {
             setOutletId('');
             setFoodName('');
             setOriginalPrice('');
-            setDiscountPrice('');
+            setDiscountAmount('');
             setQuantity('');
             setExpireDate('');
         }
@@ -65,7 +63,7 @@ export default function FoodItemFormModal({
 
     async function handleSave() {
         const original = Number(originalPrice);
-        const discount = Number(discountPrice);
+        const discount = Number(discountAmount);
         const qty = Number(quantity);
 
         if (!outletId) {
@@ -80,12 +78,12 @@ export default function FoodItemFormModal({
             Alert.alert('Error', 'Original Price Must Be Greater Than 0');
             return;
         }
-        if (!discountPrice.trim() || Number.isNaN(discount) || discount < 0) {
-            Alert.alert('Error', 'Please Enter a Valid Discount Price');
+        if (!discountAmount.trim() || Number.isNaN(discount) || discount < 0) {
+            Alert.alert('Error', 'Please Enter a Valid Discount Amount (0 or more)');
             return;
         }
-        if (discount > 0 && discount >= original) {
-            Alert.alert('Error', 'Discount Price Should Be Less Than Original Price');
+        if (discount >= original) {
+            Alert.alert('Error', 'Discount Must Be Less Than Original Price');
             return;
         }
         if (!quantity.trim() || !Number.isInteger(qty) || qty < 0) {
@@ -109,7 +107,7 @@ export default function FoodItemFormModal({
             outletId,
             foodName: foodName.trim(),
             originalPrice: original,
-            discountPrice: discount,
+            discountPrice: Number((original - discount).toFixed(2)),
             quantity: qty,
             expireDate: expireDate.trim(),
         });
@@ -117,6 +115,19 @@ export default function FoodItemFormModal({
 
         if (success) onClose();
     }
+
+    const previewOriginal = Number(originalPrice);
+    const previewDiscount = Number(discountAmount);
+    const showPreview =
+        originalPrice.trim() !== '' &&
+        discountAmount.trim() !== '' &&
+        !Number.isNaN(previewOriginal) &&
+        !Number.isNaN(previewDiscount) &&
+        previewOriginal > 0 &&
+        previewDiscount >= 0 &&
+        previewDiscount < previewOriginal;
+    const previewPrice = Number((previewOriginal - previewDiscount).toFixed(2));
+    const previewPercent = Math.round((previewDiscount / previewOriginal) * 100);
 
     return (
         <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -138,7 +149,7 @@ export default function FoodItemFormModal({
                     <Text style={styles.label}>Outlet</Text>
                     {outlets.length === 0 ? (
                         <Text style={styles.noOutlets}>
-                            No outlets found. Create an outlet first (POST /api/outlet).
+                            No outlets found. Add one in the Outlets tab first.
                         </Text>
                     ) : (
                         <View style={styles.chipRow}>
@@ -176,13 +187,27 @@ export default function FoodItemFormModal({
                         icon="pricetag-outline"
                     />
                     <CustomInput
-                        label="Discount Price (Rs.)"
-                        placeholder="e.g. 250"
-                        value={discountPrice}
-                        onChangeText={setDiscountPrice}
+                        label="Discount Amount (Rs.)"
+                        placeholder="Amount to reduce from original (0 = no discount)"
+                        value={discountAmount}
+                        onChangeText={setDiscountAmount}
                         keyboardType="decimal-pad"
                         icon="cash-outline"
                     />
+                    {showPreview && (
+                        <View style={styles.preview}>
+                            <Text style={styles.previewLabel}>Customers will pay</Text>
+                            <View style={styles.previewRow}>
+                                <Text style={styles.previewPrice}>Rs. {previewPrice.toFixed(2)}</Text>
+                                {previewDiscount > 0 && (
+                                    <Text style={styles.previewOriginal}>Rs. {previewOriginal.toFixed(2)}</Text>
+                                )}
+                                {previewPercent > 0 && (
+                                    <Text style={styles.previewPercent}>{previewPercent}% OFF</Text>
+                                )}
+                            </View>
+                        </View>
+                    )}
                     <CustomInput
                         label="Quantity"
                         placeholder="e.g. 10"
@@ -270,5 +295,38 @@ const styles = StyleSheet.create({
     chipTextSelected: {
         color: '#fff',
         fontWeight: '600',
+    },
+    preview: {
+        backgroundColor: '#dcfce7',
+        borderRadius: 12,
+        padding: 14,
+        marginTop: -4,
+        marginBottom: 16,
+    },
+    previewLabel: {
+        fontSize: 12,
+        color: '#15803d',
+        fontWeight: '600',
+    },
+    previewRow: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        gap: 10,
+        marginTop: 4,
+    },
+    previewPrice: {
+        fontSize: 22,
+        fontWeight: 'bold',
+        color: '#16a34a',
+    },
+    previewOriginal: {
+        fontSize: 14,
+        color: '#94a3b8',
+        textDecorationLine: 'line-through',
+    },
+    previewPercent: {
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: '#15803d',
     },
 });

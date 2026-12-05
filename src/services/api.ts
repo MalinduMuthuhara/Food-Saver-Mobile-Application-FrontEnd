@@ -1,5 +1,6 @@
 import { AuthResponse, LoginData, SignupData } from '../types/auth';
-import { FoodItem, FoodItemInput, Outlet } from '../types/foodItem';
+import { FoodItem, FoodItemInput } from '../types/foodItem';
+import { Outlet, OutletInput } from '../types/outlet';
 
 const API_URL = 'http://192.168.8.116:5000/api';
 
@@ -62,7 +63,18 @@ export const foodItemApi = {
 
 export const outletApi = {
 
+    // ADMIN + CUSTOMER
     getAll: (token: string) =>
         request<Outlet[]>('/outlet', 'GET', undefined, token),
+
+    // ADMIN only
+    create: (data: OutletInput, token: string) =>
+        request<{ message: string; body: Outlet }>('/outlet', 'POST', data, token),
+
+    update: (id: string, data: OutletInput, token: string) =>
+        request<{ message: string; body: Outlet }>(`/outlet/${id}`, 'PUT', data, token),
+
+    remove: (id: string, token: string) =>
+        request<{ message: string }>(`/outlet/${id}`, 'DELETE', undefined, token),
 
 };

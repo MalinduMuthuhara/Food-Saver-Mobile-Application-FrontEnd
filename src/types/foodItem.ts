@@ -1,12 +1,6 @@
-export type OutletType = 'FOOD_CITY' | 'GROCERY' | 'BAKERY'
+import type { Outlet } from './outlet'
 
-export interface Outlet {
-    _id: string
-    outletName: string
-    outletType: OutletType
-    district: string
-    address: string
-}
+export type { Outlet, OutletType } from './outlet'
 
 export interface FoodItem {
     _id: string
@@ -25,5 +19,5 @@ export interface FoodItemInput {
     originalPrice: number
     discountPrice: number
     quantity: number
-    expireDate: string // YYYY-MM-DD
+    expireDate: string
 }

@@ -52,7 +52,9 @@ export default function FoodItemCard({ item, isAdmin, onEdit, onDelete }: FoodIt
 
             <View style={styles.priceRow}>
                 <Text style={styles.discountPrice}>{money(item.discountPrice)}</Text>
-                <Text style={styles.originalPrice}>{money(item.originalPrice)}</Text>
+                {item.discountPrice < item.originalPrice && (
+                    <Text style={styles.originalPrice}>{money(item.originalPrice)}</Text>
+                )}
             </View>
 
             <View style={styles.metaRow}>

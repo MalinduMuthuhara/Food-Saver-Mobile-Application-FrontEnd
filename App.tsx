@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import LoginScreen from './src/screens/LoginScreen';
 import SignupScreen from './src/screens/SignupScreen';
-import FoodItemListScreen from './src/screens/FoodItemListScreen';
+import MainScreen from './src/screens/MainScreen';
 
 function Root() {
   const { user, loading } = useAuth();
@@ -18,9 +19,8 @@ function Root() {
     );
   }
 
-  // Login wela nam FoodItem screen eka (ADMIN ta manage, CUSTOMER ta balanna witharai)
   if (user) {
-    return <FoodItemListScreen />;
+    return <MainScreen />;
   }
 
   return showSignup ? (
@@ -32,9 +32,11 @@ function Root() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Root />
-      <StatusBar style="auto" />
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <Root />
+        <StatusBar style="auto" />
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }
