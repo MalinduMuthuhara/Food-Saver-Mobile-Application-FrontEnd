@@ -13,10 +13,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
-import { foodItemApi, outletApi } from '../services/api';
+import { foodItemApi, orderApi, outletApi } from '../services/api';
 import { FoodItem, FoodItemInput, Outlet } from '../types/foodItem';
 import FoodItemCard from '../components/FoodItemCard';
 import FoodItemFormModal from '../components/FoodItemFormModal';
+import OrderModal from '../components/OrderModal';
 
 export default function FoodItemListScreen() {
     const { user, token, logout } = useAuth();
@@ -28,22 +29,23 @@ export default function FoodItemListScreen() {
     const [refreshing, setRefreshing] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [editingItem, setEditingItem] = useState<FoodItem | null>(null);
+    const [orderingItem, setOrderingItem] = useState<FoodItem | null>(null);
 
-    // Token eka expire wela nam logout karala login screen ekata yawanawa
-    const handleApiError = useCallback((error: any) => {
+
+    const handleApiError = useCallback((error: any): boolean => {
         const message: string = error?.message || 'Something went Wrong';
         if (/expired|invalid token|invalid authentication|access token/i.test(message)) {
             Alert.alert('Session Expired', 'Please Login Again');
             logout();
-            return;
+            return true;
         }
         Alert.alert('Error', message);
+        return false;
     }, [logout]);
 
     const loadData = useCallback(async () => {
         if (!token) return;
         try {
-            // ADMIN ta outlets ath one (add/edit form eke select karanna)
             const [foodItems, outletList] = await Promise.all([
                 foodItemApi.getAll(token),
                 isAdmin ? outletApi.getAll(token) : Promise.resolve([] as Outlet[]),
@@ -89,6 +91,21 @@ export default function FoodItemListScreen() {
             return true;
         } catch (error) {
             handleApiError(error);
+            return false;
+        }
+    }
+
+    // CUSTOMER order ekak dana kota
+    async function handleOrder(quantity: number): Promise<boolean> {
+        if (!token || !orderingItem) return false;
+        try {
+            await orderApi.create({ itemId: orderingItem._id, quantity }, token);
+            Alert.alert('Order Placed', 'Your food is reserved. Please collect it from the outlet.');
+            await loadData();
+            return true;
+        } catch (error) {
+            const sessionExpired = handleApiError(error);
+            if (!sessionExpired) loadData();
             return false;
         }
     }
@@ -145,6 +162,7 @@ export default function FoodItemListScreen() {
                             isAdmin={isAdmin}
                             onEdit={openEditModal}
                             onDelete={confirmDelete}
+                            onOrder={isAdmin ? undefined : setOrderingItem}
                         />
                     )}
                     refreshControl={
@@ -178,6 +196,14 @@ export default function FoodItemListScreen() {
                 <TouchableOpacity style={styles.fab} onPress={openAddModal}>
                     <Ionicons name="add" size={32} color="#fff" />
                 </TouchableOpacity>
+            )}
+
+            {!isAdmin && (
+                <OrderModal
+                    item={orderingItem}
+                    onClose={() => setOrderingItem(null)}
+                    onConfirm={handleOrder}
+                />
             )}
 
             {isAdmin && (

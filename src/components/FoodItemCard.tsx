@@ -8,9 +8,9 @@ interface FoodItemCardProps {
     isAdmin: boolean;
     onEdit: (item: FoodItem) => void;
     onDelete: (item: FoodItem) => void;
+    onOrder?: (item: FoodItem) => void;
 }
 
-// expireDate eken (YYYY-MM-DD) ada dawasata thiyena dawas gana
 function daysLeft(expireDate: string) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -23,7 +23,7 @@ function money(value: number) {
     return `Rs. ${value.toFixed(2)}`;
 }
 
-export default function FoodItemCard({ item, isAdmin, onEdit, onDelete }: FoodItemCardProps) {
+export default function FoodItemCard({ item, isAdmin, onEdit, onDelete, onOrder }: FoodItemCardProps) {
     const left = daysLeft(item.expireDate);
     const expired = left < 0;
     const soldOut = item.quantity === 0;
@@ -71,6 +71,17 @@ export default function FoodItemCard({ item, isAdmin, onEdit, onDelete }: FoodIt
                     </Text>
                 </View>
             </View>
+
+            {!isAdmin && onOrder && (
+                <TouchableOpacity
+                    style={[styles.orderButton, (soldOut || expired) && styles.orderButtonDisabled]}
+                    onPress={() => onOrder(item)}
+                    disabled={soldOut || expired}
+                >
+                    <Ionicons name="bag-check-outline" size={20} color="#fff" />
+                    <Text style={styles.orderText}>Reserve</Text>
+                </TouchableOpacity>
+            )}
 
             {isAdmin && (
                 <View style={styles.actions}>
@@ -158,6 +169,24 @@ const styles = StyleSheet.create({
     red: {
         color: '#dc2626',
         fontWeight: '600',
+    },
+    orderButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        marginTop: 14,
+        paddingVertical: 12,
+        borderRadius: 10,
+        backgroundColor: '#16a34a',
+    },
+    orderButtonDisabled: {
+        backgroundColor: '#cbd5e1',
+    },
+    orderText: {
+        color: '#fff',
+        fontWeight: 'bold',
+        fontSize: 15,
     },
     actions: {
         flexDirection: 'row',

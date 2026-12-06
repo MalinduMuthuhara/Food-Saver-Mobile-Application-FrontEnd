@@ -1,6 +1,7 @@
 import { AuthResponse, LoginData, SignupData } from '../types/auth';
 import { FoodItem, FoodItemInput } from '../types/foodItem';
 import { Outlet, OutletInput } from '../types/outlet';
+import { Order, OrderInput, OrderStatus } from '../types/order';
 
 const API_URL = 'http://192.168.8.116:5000/api';
 
@@ -45,11 +46,9 @@ export const authApi = {
 
 export const foodItemApi = {
 
-    // ADMIN + CUSTOMER
     getAll: (token: string) =>
         request<FoodItem[]>('/foodItem', 'GET', undefined, token),
 
-    // ADMIN only
     create: (data: FoodItemInput, token: string) =>
         request<{ message: string; body: FoodItem }>('/foodItem', 'POST', data, token),
 
@@ -63,11 +62,9 @@ export const foodItemApi = {
 
 export const outletApi = {
 
-    // ADMIN + CUSTOMER
     getAll: (token: string) =>
         request<Outlet[]>('/outlet', 'GET', undefined, token),
 
-    // ADMIN only
     create: (data: OutletInput, token: string) =>
         request<{ message: string; body: Outlet }>('/outlet', 'POST', data, token),
 
@@ -76,5 +73,21 @@ export const outletApi = {
 
     remove: (id: string, token: string) =>
         request<{ message: string }>(`/outlet/${id}`, 'DELETE', undefined, token),
+
+};
+
+export const orderApi = {
+
+    getAll: (token: string) =>
+        request<Order[]>('/foodOrder', 'GET', undefined, token),
+
+    create: (data: OrderInput, token: string) =>
+        request<{ message: string; body: Order }>('/foodOrder', 'POST', data, token),
+
+    updateStatus: (id: string, status: OrderStatus, token: string) =>
+        request<{ message: string; body: Order }>(`/foodOrder/${id}/status`, 'PATCH', { status }, token),
+
+    remove: (id: string, token: string) =>
+        request<{ message: string }>(`/foodOrder/${id}`, 'DELETE', undefined, token),
 
 };
