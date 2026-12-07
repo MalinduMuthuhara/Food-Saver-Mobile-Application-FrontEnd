@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
     Alert,
+    Image,
     Modal,
     ScrollView,
     StatusBar,
@@ -13,6 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import CustomInput from './CustomInput';
 import CustomButton from './CustomButton';
+import CameraCapture from './CameraCapture';
 import useKeyboardHeight from '../hooks/useKeyboardHeight';
 import { FoodItem, FoodItemInput, Outlet } from '../types/foodItem';
 
@@ -39,6 +41,9 @@ export default function FoodItemFormModal({
     const [discountAmount, setDiscountAmount] = useState('');
     const [quantity, setQuantity] = useState('');
     const [expireDate, setExpireDate] = useState('');
+    const [image, setImage] = useState<string | null>(null);
+    const [imageChanged, setImageChanged] = useState(false);
+    const [showCamera, setShowCamera] = useState(false);
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
@@ -51,6 +56,7 @@ export default function FoodItemFormModal({
             setDiscountAmount(String(Number((editingItem.originalPrice - editingItem.discountPrice).toFixed(2))));
             setQuantity(String(editingItem.quantity));
             setExpireDate(editingItem.expireDate.slice(0, 10));
+            setImage(editingItem.image ?? null);
         } else {
             setOutletId('');
             setFoodName('');
@@ -58,7 +64,10 @@ export default function FoodItemFormModal({
             setDiscountAmount('');
             setQuantity('');
             setExpireDate('');
+            setImage(null);
         }
+        setImageChanged(false);
+        setShowCamera(false);
     }, [visible, editingItem]);
 
     async function handleSave() {
@@ -110,6 +119,7 @@ export default function FoodItemFormModal({
             discountPrice: Number((original - discount).toFixed(2)),
             quantity: qty,
             expireDate: expireDate.trim(),
+            ...(imageChanged ? { image } : {}),
         });
         setSaving(false);
 
@@ -130,7 +140,21 @@ export default function FoodItemFormModal({
     const previewPercent = Math.round((previewDiscount / previewOriginal) * 100);
 
     return (
-        <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+        <Modal
+            visible={visible}
+            animationType="slide"
+            onRequestClose={() => (showCamera ? setShowCamera(false) : onClose())}
+        >
+            {showCamera ? (
+                <CameraCapture
+                    onCapture={(dataUri) => {
+                        setImage(dataUri);
+                        setImageChanged(true);
+                        setShowCamera(false);
+                    }}
+                    onCancel={() => setShowCamera(false)}
+                />
+            ) : (
             <View style={styles.container}>
                 <View style={styles.header}>
                     <Text style={styles.headerTitle}>
@@ -146,6 +170,35 @@ export default function FoodItemFormModal({
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
                 >
+                    {/* Food photo (camera eken) */}
+                    <Text style={styles.label}>Food Photo</Text>
+                    {image ? (
+                        <View style={styles.photoBox}>
+                            <Image source={{ uri: image }} style={styles.photo} resizeMode="cover" />
+                            <View style={styles.photoActions}>
+                                <TouchableOpacity style={styles.photoButton} onPress={() => setShowCamera(true)}>
+                                    <Ionicons name="camera-outline" size={18} color="#16a34a" />
+                                    <Text style={styles.photoButtonText}>Retake</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={[styles.photoButton, styles.photoRemove]}
+                                    onPress={() => {
+                                        setImage(null);
+                                        setImageChanged(true);
+                                    }}
+                                >
+                                    <Ionicons name="trash-outline" size={18} color="#dc2626" />
+                                    <Text style={styles.photoRemoveText}>Remove</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+                    ) : (
+                        <TouchableOpacity style={styles.photoEmpty} onPress={() => setShowCamera(true)}>
+                            <Ionicons name="camera-outline" size={36} color="#16a34a" />
+                            <Text style={styles.photoEmptyText}>Tap to take a photo</Text>
+                        </TouchableOpacity>
+                    )}
+
                     <Text style={styles.label}>Outlet</Text>
                     {outlets.length === 0 ? (
                         <Text style={styles.noOutlets}>
@@ -233,6 +286,7 @@ export default function FoodItemFormModal({
                     />
                 </ScrollView>
             </View>
+            )}
         </Modal>
     );
 }
@@ -294,6 +348,58 @@ const styles = StyleSheet.create({
     },
     chipTextSelected: {
         color: '#fff',
+        fontWeight: '600',
+    },
+    photoEmpty: {
+        height: 150,
+        borderRadius: 14,
+        borderWidth: 2,
+        borderStyle: 'dashed',
+        borderColor: '#86efac',
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        marginBottom: 18,
+    },
+    photoEmptyText: {
+        color: '#16a34a',
+        fontWeight: '600',
+        fontSize: 14,
+    },
+    photoBox: {
+        marginBottom: 18,
+    },
+    photo: {
+        width: '100%',
+        height: 200,
+        borderRadius: 14,
+        backgroundColor: '#f1f5f9',
+    },
+    photoActions: {
+        flexDirection: 'row',
+        gap: 10,
+        marginTop: 10,
+    },
+    photoButton: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+        paddingVertical: 10,
+        borderRadius: 10,
+        backgroundColor: '#dcfce7',
+    },
+    photoButtonText: {
+        color: '#16a34a',
+        fontWeight: '600',
+    },
+    photoRemove: {
+        backgroundColor: '#fef2f2',
+    },
+    photoRemoveText: {
+        color: '#dc2626',
         fontWeight: '600',
     },
     preview: {

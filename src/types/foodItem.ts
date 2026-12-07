@@ -10,6 +10,7 @@ export interface FoodItem {
     discountPrice: number
     quantity: number
     expireDate: string
+    image?: string
     createdAt: string
 }
 
@@ -19,5 +20,6 @@ export interface FoodItemInput {
     originalPrice: number
     discountPrice: number
     quantity: number
-    expireDate: string
+    expireDate: string // YYYY-MM-DD
+    image?: string | null
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image,StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FoodItem } from '../types/foodItem';
 
@@ -36,6 +36,12 @@ export default function FoodItemCard({ item, isAdmin, onEdit, onDelete, onOrder 
 
     return (
         <View style={styles.card}>
+                   
+            {item.image ? (
+                <Image source={{ uri: item.image }} style={styles.image} resizeMode="cover" />
+            ) : null}
+
+            
             <View style={styles.topRow}>
                 <View style={{ flex: 1 }}>
                     <Text style={styles.name}>{item.foodName}</Text>
@@ -110,6 +116,13 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.06,
         shadowRadius: 8,
         shadowOffset: { width: 0, height: 3 },
+    },
+        image: {
+        width: '100%',
+        height: 170,
+        borderRadius: 12,
+        marginBottom: 12,
+        backgroundColor: '#f1f5f9',
     },
     topRow: {
         flexDirection: 'row',
