@@ -1,4 +1,4 @@
-import { AuthResponse, LoginData, SignupData } from '../types/auth';
+import { AuthResponse, ForgotPasswordData, LoginData, ResetPasswordData, SignupData } from '../types/auth';
 import { FoodItem, FoodItemInput } from '../types/foodItem';
 import { Outlet, OutletInput } from '../types/outlet';
 import { Order, OrderInput, OrderStatus } from '../types/order';
@@ -41,6 +41,14 @@ export const authApi = {
     // Backend: POST /api/users
     signup: (data: SignupData) =>
         request<{ message: string }>('/users', 'POST', data),
+
+    // Backend: POST /api/auth/forgot-password
+    forgotPassword: (data: ForgotPasswordData) =>
+        request<{ message: string }>('/auth/forgot-password', 'POST', data),
+
+    // Backend: POST /api/auth/reset-password
+    resetPassword: (data: ResetPasswordData) =>
+        request<{ message: string }>('/auth/reset-password', 'POST', data),
 
 };
 

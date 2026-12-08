@@ -16,11 +16,12 @@ import CustomButton from '../components/CustomButton';
 
 interface LoginScreenProps {
     onGoToSignup: () => void;
+    onGoToForgotPassword: () => void;
 }
 
 
 
-export default function LoginScreen({ onGoToSignup }: LoginScreenProps) {
+export default function LoginScreen({ onGoToSignup,onGoToForgotPassword }: LoginScreenProps) {
     const {login} = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -58,11 +59,6 @@ export default function LoginScreen({ onGoToSignup }: LoginScreenProps) {
         } finally {
             setLoading(false);
         }
-    }
-
-    
-    function handleForgotPassword() {
-        Alert.alert('Forgot Password', 'This Feature is Coming Soon');
     }
 
     function handleGoogleLogin() {
@@ -108,7 +104,7 @@ export default function LoginScreen({ onGoToSignup }: LoginScreenProps) {
                         icon="lock-closed-outline"
                     />
 
-                    <TouchableOpacity style={style.forgotWrapper} onPress={handleForgotPassword}>
+                    <TouchableOpacity style={style.forgotWrapper} onPress={onGoToForgotPassword}>
                         <Text style={style.forgotText}>Forgot Password?</Text>
                     </TouchableOpacity>
 

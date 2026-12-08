@@ -5,11 +5,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import LoginScreen from './src/screens/LoginScreen';
 import SignupScreen from './src/screens/SignupScreen';
+import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
 import MainScreen from './src/screens/MainScreen';
+
+type AuthScreen = 'LOGIN' | 'SIGNUP' | 'FORGOT';
 
 function Root() {
   const { user, loading } = useAuth();
-  const [showSignup, setShowSignup] = useState(false);
+  const [screen, setScreen] = useState<AuthScreen>('LOGIN');
 
   if (loading) {
     return (
@@ -19,14 +22,24 @@ function Root() {
     );
   }
 
+  // Login wela nam MainScreen (ADMIN ta tabs, CUSTOMER ta Deals + My Orders)
   if (user) {
     return <MainScreen />;
   }
 
-  return showSignup ? (
-    <SignupScreen onGoToLogin={() => setShowSignup(false)} />
-  ) : (
-    <LoginScreen onGoToSignup={() => setShowSignup(true)} />
+  if (screen === 'SIGNUP') {
+    return <SignupScreen onGoToLogin={() => setScreen('LOGIN')} />;
+  }
+
+  if (screen === 'FORGOT') {
+    return <ForgotPasswordScreen onGoToLogin={() => setScreen('LOGIN')} />;
+  }
+
+  return (
+    <LoginScreen
+      onGoToSignup={() => setScreen('SIGNUP')}
+      onGoToForgotPassword={() => setScreen('FORGOT')}
+    />
   );
 }
 

@@ -25,3 +25,13 @@ export interface AuthResponse {
     token: string
     user: User
 }
+
+export interface ForgotPasswordData {
+    email: string
+}
+
+export interface ResetPasswordData {
+    email: string
+    otp: string
+    newPassword: string
+}
